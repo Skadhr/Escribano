@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Editor Nocturno</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #E0E0E0;
+            font-family: 'Georgia', serif;
+            padding: 20px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        input, textarea {
+            background-color: #1E1E1E;
+            color: #E0E0E0;
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        textarea {
+            flex-grow: 1;
+            resize: none;
+            line-height: 1.6;
+        }
+        button {
+            background-color: #3700B3;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:disabled { background-color: #555; }
+    </style>
+</head>
+<body>
+
+    <input type="text" id="titulo" placeholder="Título del capítulo o nota...">
+    <textarea id="contenido" placeholder="Comienza a escribir aquí, Gem..."></textarea>
+    <button id="btnGuardar" onclick="enviarADrive()">Sincronizar con Drive</button>
+
+    <script>
+        // REEMPLAZA ESTA URL CON LA QUE TE DIO GOOGLE APPS SCRIPT
+        const WEB_APP_URL = "TU_URL_DE_GOOGLE_APPS_SCRIPT_AQUI";
+
+        async function enviarADrive() {
+            const titulo = document.getElementById('titulo').value;
+            const contenido = document.getElementById('contenido').value;
+            const boton = document.getElementById('btnGuardar');
+
+            if (!contenido) return alert("El texto está vacío.");
+
+            boton.disabled = true;
+            boton.innerText = "Guardando...";
+
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Evita problemas de CORS con Google
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ titulo, contenido })
+                });
+
+                alert("¡Texto enviado a tu Drive!");
+                document.getElementById('titulo').value = '';
+                document.getElementById('contenido').value = '';
+            } catch (error) {
+                alert("Error al guardar: " + error.message);
+            } finally {
+                boton.disabled = false;
+                boton.innerText = "Sincronizar con Drive";
+            }
+        }
+    </script>
+</body>
+</html>
